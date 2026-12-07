@@ -69,6 +69,28 @@
                         name="prospecting_email_guidelines"
                         placeholder="Language, tone, structure, call to action, things to avoid, example emails and blocks to use word for word"
                     />
+                    <separator string="Follow-ups" name="prospecting_followups" />
+                    <group>
+                        <group>
+                            <field name="prospecting_followup_enabled" />
+                            <field name="prospecting_followups_per_person" />
+                        </group>
+                    </group>
+                    <label for="prospecting_followup_template_1" />
+                    <field
+                        name="prospecting_followup_template_1"
+                        placeholder="Text of the first nudge. {first_name} is replaced by the person's first name"
+                    />
+                    <label for="prospecting_followup_template_2" />
+                    <field
+                        name="prospecting_followup_template_2"
+                        placeholder="Text of the second nudge"
+                    />
+                    <label for="prospecting_followup_template_3" />
+                    <field
+                        name="prospecting_followup_template_3"
+                        placeholder="Text of the third nudge"
+                    />
                 </page>
             </xpath>
         </field>

@@ -5,6 +5,9 @@ from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
 from odoo.tools.mail import email_normalize
 
+MAX_FOLLOWUPS = 3
+"""Most nudges one person may get."""
+
 
 def text_lines(value):
     """The non-blank lines of `value`, stripped."""
@@ -72,6 +75,34 @@ class UtmCampaign(models.Model):
         "must fetch this mailbox so replies land on the lead. Empty: Odoo picks the "
         "Reply-To as for any other lead.",
     )
+    prospecting_followup_enabled = fields.Boolean(
+        string="Follow-ups",
+        help="Odoo nudges each emailed person who does not reply, with the templates "
+        "below, and emails a second person of the company once the first one's "
+        "nudges end. Off: one email per company. Turning it off stops pending "
+        "nudges. Needs a Reply-To, so replies reach the lead.",
+    )
+    prospecting_followups_per_person = fields.Integer(
+        string="Follow-ups per Person",
+        default=1,
+        help="How many nudges each emailed person gets, 1 to 3. Changing it also "
+        "changes sequences already running.",
+    )
+    prospecting_followup_template_1 = fields.Text(
+        string="Follow-up 1",
+        help="Text of the first nudge. {first_name} is replaced by the person's first "
+        "name.",
+    )
+    prospecting_followup_template_2 = fields.Text(
+        string="Follow-up 2",
+        help="Text of the second nudge. {first_name} is replaced by the person's first "
+        "name.",
+    )
+    prospecting_followup_template_3 = fields.Text(
+        string="Follow-up 3",
+        help="Text of the third nudge. {first_name} is replaced by the person's first "
+        "name.",
+    )
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -108,6 +139,64 @@ class UtmCampaign(models.Model):
                         name=campaign.display_name,
                     )
                 )
+
+    @api.constrains("prospecting_followups_per_person")
+    def _check_prospecting_followups_per_person(self):
+        for campaign in self:
+            count = campaign.prospecting_followups_per_person
+            if not 1 <= count <= MAX_FOLLOWUPS:
+                raise ValidationError(
+                    self.env._(
+                        "Campaign %(name)s must send between 1 and %(max)s follow-ups "
+                        "per person.",
+                        name=campaign.display_name,
+                        max=MAX_FOLLOWUPS,
+                    )
+                )
+
+    @api.constrains(
+        "prospecting_followup_enabled",
+        "prospecting_followups_per_person",
+        "prospecting_followup_template_1",
+        "prospecting_followup_template_2",
+        "prospecting_followup_template_3",
+        "prospecting_reply_to",
+    )
+    def _check_prospecting_followups(self):
+        # The Reply-To is for administrators only; anyone may turn follow-ups on.
+        for campaign in self.sudo().filtered("prospecting_followup_enabled"):
+            if not campaign.prospecting_reply_to:
+                raise ValidationError(
+                    self.env._(
+                        "Campaign %(name)s needs a Reply-To before follow-ups are "
+                        "turned on: without it replies never reach the lead and "
+                        "everyone would be nudged. Ask an administrator to set it.",
+                        name=campaign.display_name,
+                    )
+                )
+            if campaign._prospecting_followup_template(
+                campaign.prospecting_followups_per_person
+            ) is False:
+                raise ValidationError(
+                    self.env._(
+                        "Campaign %(name)s sends %(count)s follow-ups per person: fill "
+                        "in follow-up templates 1 to %(count)s.",
+                        name=campaign.display_name,
+                        count=campaign.prospecting_followups_per_person,
+                    )
+                )
+
+    def _prospecting_followup_template(self, step):
+        """The template of follow-up `step` (1 to 3), or False when one up to it is
+        blank: nudge `step` needs every template before it too."""
+        self.ensure_one()
+        templates = [
+            (self[f"prospecting_followup_template_{number}"] or "").strip()
+            for number in range(1, MAX_FOLLOWUPS + 1)
+        ]
+        if not 1 <= step <= MAX_FOLLOWUPS or not all(templates[:step]):
+            return False
+        return templates[step - 1]
 
     @api.model
     def prospecting_outreach_brief(self, campaign_id):

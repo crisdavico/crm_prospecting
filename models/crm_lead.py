@@ -159,6 +159,20 @@ class CrmLead(models.Model):
         index=True,
         help="When the email agent last emailed this lead.",
     )
+    prospecting_reply_date = fields.Datetime(
+        string="Last Reply",
+        readonly=True,
+        copy=False,
+        index=True,
+        help="When an email last landed on this lead, automatic replies included. A "
+        "reply ends the follow-ups of the lead's whole company.",
+    )
+    prospecting_followup_count = fields.Integer(
+        string="Follow-ups Sent",
+        readonly=True,
+        copy=False,
+        help="How many follow-ups Odoo sent to this lead after the agent's email.",
+    )
 
     # Normalized keys `prospecting_create_lead` searches on.
     prospecting_cuit_key = fields.Char(
