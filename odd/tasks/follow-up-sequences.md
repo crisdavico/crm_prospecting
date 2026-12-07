@@ -116,3 +116,5 @@ needs T3); no parallelism reason, so inline.
   by email ends the company's sequence (safe direction); any stored inbound email,
   including alias-created leads, blocks follow-ups (safe direction); transient SMTP
   failure ends the sequence silently; cron commit path untested.
+- L9 (2026-12-07, user): "push and open the PR". Single PR (delivery: single-pr) into
+  `main`: https://github.com/crisdavico/crm_prospecting/pull/14, commits d97c169..e04090b.
