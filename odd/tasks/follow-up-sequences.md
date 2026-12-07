@@ -82,7 +82,7 @@ Decisions F1–F10 are quoted in the source plan and bind every spec below.
 | T3 | S4 | inline | done (RED→GREEN); verifier B1 fixed with its probe | f529530, 2d3fae6 |
 | T4 | S5 | inline | done (RED→GREEN); independent verifier run | f529530 |
 | T5 | S6 | inline | done (RED→GREEN) | 021053b |
-| T7 | S5 (L6) | inline | done (RED→GREEN observed; suite 222/222) | see L7 |
+| T7 | S5 (L6) | inline | done (RED→GREEN observed; suite 222/222) | 713389d |
 | T6 | S7 | inline | done (structural: suite 218/218, es_AR loaded, rst valid) | eb4a24e |
 
 Route evidence: sequential units that build on each other (T3 needs T2, T4 needs T3, T5
