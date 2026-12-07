@@ -95,10 +95,10 @@ class CrmLead(models.Model):
     def _prospecting_followup_due(self):
         """Whether this lead gets its next nudge now.
 
-        Due when its campaign has follow-ups on, it got fewer nudges than the
-        campaign's count, 4 business days passed since its last email, which was
-        sent, it is a weekday from 09:00 to 12:00 in Buenos Aires and its sequence
-        has not ended.
+        Due when its campaign has follow-ups on, its first email was sent after
+        they were turned on, it got fewer nudges than the campaign's count, 4
+        business days passed since its last email, which was sent, it is a weekday
+        from 09:00 to 12:00 in Buenos Aires and its sequence has not ended.
         """
         self.ensure_one()
         lead = self.sudo()
@@ -115,7 +115,12 @@ class CrmLead(models.Model):
         ):
             return False
         emails = lead._prospecting_outreach_emails()
-        if not emails or emails[-1]._prospecting_email_status() != "sent":
+        if (
+            not emails
+            or not campaign.prospecting_followup_since
+            or emails[0].date < campaign.prospecting_followup_since
+            or emails[-1]._prospecting_email_status() != "sent"
+        ):
             return False
         return not lead._prospecting_followup_stop_reason()
 

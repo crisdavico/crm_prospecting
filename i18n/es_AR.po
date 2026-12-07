@@ -241,6 +241,11 @@ msgid "Follow-ups Sent"
 msgstr "Seguimientos enviados"
 
 #. module: crm_prospecting
+#: model:ir.model.fields,field_description:crm_prospecting.field_utm_campaign__prospecting_followup_since
+msgid "Follow-ups Since"
+msgstr "Seguimientos desde"
+
+#. module: crm_prospecting
 #: model:ir.model.fields,field_description:crm_prospecting.field_utm_campaign__prospecting_followups_per_person
 msgid "Follow-ups per Person"
 msgstr "Seguimientos por persona"
@@ -752,6 +757,13 @@ msgid ""
 "When an email last landed on this lead, automatic replies included. A reply "
 "ends the follow-ups of the lead's whole company."
 msgstr "Cuándo llegó el último correo a este lead, respuestas automáticas incluidas. Una respuesta termina los seguimientos de toda la empresa del lead."
+
+#. module: crm_prospecting
+#: model:ir.model.fields,help:crm_prospecting.field_utm_campaign__prospecting_followup_since
+msgid ""
+"When follow-ups were last turned on. Only leads first emailed after it get "
+"follow-ups."
+msgstr "Cuándo se activaron los seguimientos por última vez. Solo reciben seguimientos los leads cuyo primer correo se envió después."
 
 #. module: crm_prospecting
 #: model:ir.model.fields,help:crm_prospecting.field_crm_lead__prospecting_outreach_date

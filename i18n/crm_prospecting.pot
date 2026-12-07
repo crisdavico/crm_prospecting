@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-07 22:57+0000\n"
-"PO-Revision-Date: 2026-12-07 22:57+0000\n"
+"POT-Creation-Date: 2026-12-07 23:03+0000\n"
+"PO-Revision-Date: 2026-12-07 23:03+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -227,6 +227,11 @@ msgstr ""
 #. module: crm_prospecting
 #: model:ir.model.fields,field_description:crm_prospecting.field_crm_lead__prospecting_followup_count
 msgid "Follow-ups Sent"
+msgstr ""
+
+#. module: crm_prospecting
+#: model:ir.model.fields,field_description:crm_prospecting.field_utm_campaign__prospecting_followup_since
+msgid "Follow-ups Since"
 msgstr ""
 
 #. module: crm_prospecting
@@ -705,6 +710,13 @@ msgstr ""
 msgid ""
 "When an email last landed on this lead, automatic replies included. A reply "
 "ends the follow-ups of the lead's whole company."
+msgstr ""
+
+#. module: crm_prospecting
+#: model:ir.model.fields,help:crm_prospecting.field_utm_campaign__prospecting_followup_since
+msgid ""
+"When follow-ups were last turned on. Only leads first emailed after it get "
+"follow-ups."
 msgstr ""
 
 #. module: crm_prospecting

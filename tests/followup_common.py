@@ -72,7 +72,13 @@ class FollowupCase(MailCase):
         cls.qualified = cls.env["crm.stage"].create(
             {"name": "Qualified", "sequence": 100, "team_ids": cls.team.ids}
         )
-        cls.campaign = cls.env["utm.campaign"].create(
+        # Turned on before the emails the tests send.
+        with freeze_time("2026-12-01 12:00:00"):
+            cls.campaign = cls._create_campaign()
+
+    @classmethod
+    def _create_campaign(cls):
+        return cls.env["utm.campaign"].create(
             {
                 "title": "Outreach",
                 "prospecting_email_guidelines": "Short and friendly.",

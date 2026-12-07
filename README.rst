@@ -186,6 +186,10 @@ the company is then blocked. To nudge people who do not reply, open the campaign
   test reply lands on the lead, before turning it on. Turning it off stops every pending
   nudge.
 
+Only people first emailed after follow-ups were turned on get nudges: leads emailed
+earlier keep the one-email rule. The campaign shows when they were turned on
+(*Follow-ups Since*); turning them off and on again starts over from that moment.
+
 Odoo sends the nudges itself, from the scheduled action *Prospecting: send follow-ups*,
 every 30 minutes. No one approves them: write the texts with care. A person gets a nudge
 4 business days (Monday to Friday, holidays not counted) after the date of the previous

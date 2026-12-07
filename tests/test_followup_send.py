@@ -105,6 +105,24 @@ class TestFollowupSend(FollowupCase):
         )
         self.assertFalse(self._due(FRIDAY_9AM))
 
+    def test_not_due_when_emailed_before_switch_on(self):
+        """Older leads keep the one-email rule."""
+        lead = self._lead(
+            "Rosa Díaz", "rosa.diaz@initech.example", partner_name="Initech"
+        )
+        self.campaign.prospecting_followup_enabled = False
+        self._first_email(lead)
+        with self._at("2026-12-08 13:00:00"):
+            self.campaign.prospecting_followup_enabled = True
+        self.assertFalse(self._due(FRIDAY_9AM, lead))
+        self.assertFalse(self._run(FRIDAY_9AM).filtered(lambda m: m.res_id == lead.id))
+
+    def test_turning_it_on_again_starts_over(self):
+        self.campaign.prospecting_followup_enabled = False
+        with self._at("2026-12-08 13:00:00"):
+            self.campaign.prospecting_followup_enabled = True
+        self.assertFalse(self._due(FRIDAY_9AM))
+
     def test_not_due_once_count_reached(self):
         self.lead.sudo().prospecting_followup_count = 1
         self.assertFalse(self._due(FRIDAY_9AM))

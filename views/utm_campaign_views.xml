@@ -73,6 +73,10 @@
                     <group>
                         <group>
                             <field name="prospecting_followup_enabled" />
+                            <field
+                                name="prospecting_followup_since"
+                                invisible="not prospecting_followup_enabled"
+                            />
                             <field name="prospecting_followups_per_person" />
                         </group>
                     </group>

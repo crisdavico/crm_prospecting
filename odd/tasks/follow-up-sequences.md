@@ -55,6 +55,9 @@ Decisions F1–F10 are quoted in the source plan and bind every spec below.
     of a person partner's name.
   - The nudge is authored by the author of the first email (the agent's user), so it
     carries the same signature.
+  - Decision (user, 2026-12-07, L6): "Only after switch-on (Recommended)": only leads
+    whose first email was sent after the switch was (last) turned on get nudges; older
+    leads keep the one-email rule. The campaign stores when it was turned on.
 - **S6 (FU-6)** "Change `_prospecting_company_block` and
   `prospecting_outreach_candidates`. With the switch off, today's rule holds. With it on:
   a company with one emailed person is a candidate again when that person's counter has
@@ -79,6 +82,7 @@ Decisions F1–F10 are quoted in the source plan and bind every spec below.
 | T3 | S4 | inline | done (RED→GREEN); verifier B1 fixed with its probe | f529530, 2d3fae6 |
 | T4 | S5 | inline | done (RED→GREEN); independent verifier run | f529530 |
 | T5 | S6 | inline | done (RED→GREEN) | 021053b |
+| T7 | S5 (L6) | inline | done (RED→GREEN observed; suite 222/222) | see L7 |
 | T6 | S7 | inline | done (structural: suite 218/218, es_AR loaded, rst valid) | eb4a24e |
 
 Route evidence: sequential units that build on each other (T3 needs T2, T4 needs T3, T5
@@ -101,3 +105,7 @@ needs T3); no parallelism reason, so inline.
   amendments) edited in email-writer-agent, left uncommitted (that repo is on an
   unrelated branch). RDD: branch slice 19.0..eb4a24e assessed high (escalated item 1);
   review consent pending with the user.
+- **L6 (2026-12-07, user):** on B2, chose "Only after switch-on (Recommended)": "Only
+  leads emailed after the switch was turned on get nudges. Needs one more field on the
+  campaign (the date it was turned on). Older leads keep today's one-email rule."
+- L7: T7 committed; campaign gets `prospecting_followup_since`, set on each off→on.

@@ -82,6 +82,13 @@ class UtmCampaign(models.Model):
         "nudges end. Off: one email per company. Turning it off stops pending "
         "nudges. Needs a Reply-To, so replies reach the lead.",
     )
+    prospecting_followup_since = fields.Datetime(
+        string="Follow-ups Since",
+        readonly=True,
+        copy=False,
+        help="When follow-ups were last turned on. Only leads first emailed after "
+        "it get follow-ups.",
+    )
     prospecting_followups_per_person = fields.Integer(
         string="Follow-ups per Person",
         default=1,
@@ -108,10 +115,19 @@ class UtmCampaign(models.Model):
     def create(self, vals_list):
         for vals in vals_list:
             self._prospecting_clean_reply_to(vals)
+            if vals.get("prospecting_followup_enabled"):
+                vals["prospecting_followup_since"] = fields.Datetime.now()
         return super().create(vals_list)
 
     def write(self, vals):
         self._prospecting_clean_reply_to(vals)
+        if vals.get("prospecting_followup_enabled"):
+            # Turning follow-ups on dates them; saving them on again does not.
+            turned_on = self.filtered(lambda c: not c.prospecting_followup_enabled)
+            if turned_on:
+                super(UtmCampaign, self - turned_on).write(vals)
+                vals = {**vals, "prospecting_followup_since": fields.Datetime.now()}
+                return super(UtmCampaign, turned_on).write(vals)
         return super().write(vals)
 
     def copy_data(self, default=None):

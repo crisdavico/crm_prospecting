@@ -1,6 +1,8 @@
 # Copyright 2026 Seedian
 # License AGPL-3.0-or-later (https://www.gnu.org/licenses/agpl-3.0.html).
 
+from freezegun import freeze_time
+
 from odoo.exceptions import ValidationError
 from odoo.tests import Form, TransactionCase, new_test_user, tagged
 
@@ -39,6 +41,34 @@ class TestFollowupSettings(TransactionCase):
     def test_switch_on(self):
         self.campaign.prospecting_followup_enabled = True
         self.assertTrue(self.campaign.prospecting_followup_enabled)
+
+    def test_switch_on_records_when(self):
+        self.assertFalse(self.campaign.prospecting_followup_since)
+        with freeze_time("2026-12-07 13:00:00"):
+            self.campaign.prospecting_followup_enabled = True
+        self.assertEqual(
+            str(self.campaign.prospecting_followup_since), "2026-12-07 13:00:00"
+        )
+        with freeze_time("2026-12-09 13:00:00"):
+            self.campaign.write(
+                {"prospecting_followup_enabled": True, "prospecting_goal": "More"}
+            )
+        self.assertEqual(
+            str(self.campaign.prospecting_followup_since), "2026-12-07 13:00:00"
+        )
+
+    def test_created_on_records_when(self):
+        with freeze_time("2026-12-07 13:00:00"):
+            campaign = self.campaign.copy(
+                {
+                    "title": "Copy",
+                    "prospecting_reply_to": "r@outreach.example",
+                    "prospecting_followup_enabled": True,
+                }
+            )
+        self.assertEqual(
+            str(campaign.prospecting_followup_since), "2026-12-07 13:00:00"
+        )
 
     def test_switch_on_needs_reply_to(self):
         self.campaign.prospecting_reply_to = False
