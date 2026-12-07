@@ -9,6 +9,10 @@ from odoo.fields import Domain
 from odoo.tools import html2plaintext
 
 from .crm_lead import personal_email_key
+from .crm_lead_followup import business_days_passed
+
+SECOND_PERSON_BUSINESS_DAYS = 5
+"""Business days after the first person's last nudge before a second person."""
 
 MAX_OUTREACH_COMPANIES = 10
 """Most companies one email agent run may write to."""
@@ -91,7 +95,7 @@ class CrmLead(models.Model):
         skipped_companies = Counter()
         companies = []
         for members in eligible._prospecting_companies():
-            reason = members._prospecting_company_block()
+            reason = members._prospecting_company_block(campaign)
             if reason:
                 skipped_companies[reason] += 1
                 continue
@@ -220,18 +224,24 @@ class CrmLead(models.Model):
             if own.intersection(ids):
                 yield self.browse(ids)
 
-    def _prospecting_company_block(self):
+    def _prospecting_company_block(self, campaign=None):
         """Why these leads, all of one company, block it; False when they do not.
 
-        Reads past record rules: the caller may not see every lead of the company.
+        An emailed person blocks it, unless `campaign` has follow-ups on and that
+        person is the only one emailed and their sequence ended without an answer
+        (`_prospecting_second_person_open`). Reads past record rules: the caller
+        may not see every lead of the company.
         """
         leads = self.sudo().with_context(active_test=False)
-        if any(leads.mapped("prospecting_outreach_date")):
+        emailed = leads.filtered("prospecting_outreach_date")
+        if emailed and not (
+            campaign and emailed._prospecting_second_person_open(campaign)
+        ):
             return "already_emailed"
         if "won" in leads.mapped("won_status"):
             return "won"
         first_stages = {}
-        for lead in leads.filtered(
+        for lead in (leads - emailed).filtered(
             lambda lead: lead.active and lead.type == "opportunity"
         ):
             team = lead.team_id.id
@@ -240,6 +250,27 @@ class CrmLead(models.Model):
             if lead.stage_id and lead.stage_id != first_stages[team]:
                 return "opportunity_in_progress"
         return False
+
+    def _prospecting_second_person_open(self, campaign):
+        """Whether this one emailed person lets `campaign` email a second person.
+
+        True when `campaign` and the person's own campaign have follow-ups on, the
+        person got every follow-up their campaign sends, the last one 5 business
+        days ago or more, and nothing ended their sequence.
+        """
+        if len(self) != 1 or not campaign.prospecting_followup_enabled:
+            return False
+        person = self.sudo()
+        own = person.campaign_id
+        return bool(
+            own.prospecting_followup_enabled
+            and person.prospecting_followup_count
+            >= own.prospecting_followups_per_person
+            and business_days_passed(
+                person.prospecting_outreach_date, SECOND_PERSON_BUSINESS_DAYS
+            )
+            and not person._prospecting_followup_stop_reason()
+        )
 
     def _prospecting_candidate_company(self):
         """These people of one company, best first, as the candidates list shows."""

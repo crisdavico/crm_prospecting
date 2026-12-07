@@ -17,3 +17,4 @@ from . import test_followup_settings
 from . import test_followup_reply_date
 from . import test_followup_stop
 from . import test_followup_send
+from . import test_followup_second_person
