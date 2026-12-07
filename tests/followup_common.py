@@ -52,7 +52,12 @@ class FollowupCase(MailCase):
             notification_type="inbox",
             groups="sales_team.group_sale_salesman_all_leads",
         )
-        cls.team = cls.env["crm.team"].create({"name": "Outbound"})
+        cls.team = cls.env["crm.team"].create(
+            {
+                "name": "Outbound",
+                "member_ids": [(4, cls.bot.id), (4, cls.salesperson.id)],
+            }
+        )
         cls.new_stage = cls.env["crm.stage"].create(
             {"name": "New", "sequence": -2, "team_ids": cls.team.ids}
         )

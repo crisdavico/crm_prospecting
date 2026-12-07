@@ -12,6 +12,7 @@
     "depends": ["crm", "product"],
     "data": [
         "security/ir.model.access.csv",
+        "data/ir_cron.xml",
         "views/prospecting_profile_views.xml",
         "views/utm_campaign_views.xml",
         "views/utm_stage_views.xml",

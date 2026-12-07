@@ -74,8 +74,8 @@ Decisions F1–F10 are quoted in the source plan and bind every spec below.
 
 | ID | Specs | Route | Status | Commit |
 | --- | --- | --- | --- | --- |
-| T1 | S1 | inline | pending | |
-| T2 | S2, S3 | inline | pending | |
+| T1 | S1 | inline | done (RED→GREEN observed) | d97c169 |
+| T2 | S2, S3 | inline | fields + reply date done (RED→GREEN); nudge behaviour of S3 lands with T4 | d97c169 |
 | T3 | S4 | inline | pending | |
 | T4 | S5 | inline | pending | |
 | T5 | S6 | inline | pending | |
@@ -89,3 +89,5 @@ needs T3); no parallelism reason, so inline.
 - **L1 (2026-12-07, user):** "start building @PLAN-follow-ups.md"
 - L2: Forecast ~900 authored lines across T1–T6 (over 400): ask-on-risk applies at
   publish time.
+- L3: T1+T2 committed (d97c169); suite 170/170. RDD assess: medium, `under_budget`,
+  boundary pending at 19.0. Engram mirror pending (no Engram tools in this session).

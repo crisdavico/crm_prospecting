@@ -174,9 +174,12 @@ class UtmCampaign(models.Model):
                         name=campaign.display_name,
                     )
                 )
-            if campaign._prospecting_followup_template(
-                campaign.prospecting_followups_per_person
-            ) is False:
+            if (
+                campaign._prospecting_followup_template(
+                    campaign.prospecting_followups_per_person
+                )
+                is False
+            ):
                 raise ValidationError(
                     self.env._(
                         "Campaign %(name)s sends %(count)s follow-ups per person: fill "

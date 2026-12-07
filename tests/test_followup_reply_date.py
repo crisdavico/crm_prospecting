@@ -25,18 +25,14 @@ class TestFollowupReplyDate(FollowupCase):
         self._first_email(self.lead)
         with self._at("2026-12-08 15:00:00"):
             self._reply(self.lead)
-        self.assertEqual(
-            str(self.lead.prospecting_reply_date), "2026-12-08 15:00:00"
-        )
+        self.assertEqual(str(self.lead.prospecting_reply_date), "2026-12-08 15:00:00")
 
     @mute_logger("odoo.addons.mail.models.mail_thread")
     def test_automatic_reply_sets_the_date(self):
         self._first_email(self.lead)
         with self._at("2026-12-08 15:00:00"):
             self._reply(self.lead, extra="Auto-Submitted: auto-replied\n")
-        self.assertEqual(
-            str(self.lead.prospecting_reply_date), "2026-12-08 15:00:00"
-        )
+        self.assertEqual(str(self.lead.prospecting_reply_date), "2026-12-08 15:00:00")
         # Still no customer from an automatic reply.
         self.assertFalse(self.lead.partner_id)
 
