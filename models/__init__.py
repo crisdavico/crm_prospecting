@@ -9,3 +9,4 @@ from . import crm_lead
 from . import crm_lead_email
 from . import crm_lead_reply
 from . import crm_lead_outreach
+from . import crm_lead_followup

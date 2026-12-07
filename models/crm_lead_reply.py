@@ -1,7 +1,7 @@
 # Copyright 2026 Seedian
 # License AGPL-3.0-or-later (https://www.gnu.org/licenses/agpl-3.0.html).
 
-from odoo import api, models
+from odoo import api, fields, models
 from odoo.tools.mail import email_normalize, parse_contact_from_email
 
 # Context key of the mail gateway: the email it routes is an automatic reply.
@@ -41,7 +41,11 @@ class CrmLead(models.Model):
         that already has that email, otherwise a contact Odoo creates from the
         lead, under the company named as the lead's company. The answer is then
         authored by that partner.
+
+        Any email landing on the lead, automatic replies included, sets its last
+        reply date, which ends follow-ups.
         """
+        self.sudo().prospecting_reply_date = fields.Datetime.now()
         if len(self) == 1 and self._prospecting_customer_answered(msg_dict):
             self._prospecting_assign_customer(msg_dict.get("author_id"))
             msg_dict["author_id"] = self.partner_id.id

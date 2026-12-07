@@ -167,6 +167,60 @@ the lead becomes an opportunity, gets its *Outreach Date* (in its *Prospecting* 
 if it is in the first stage of its team, moves to that stage. The agent cannot email
 anyone until a stage is marked.
 
+Follow-ups
+----------
+
+Follow-ups are off by default. With them off, the agent emails one person per company and
+the company is then blocked. To nudge people who do not reply, open the campaign's
+*Prospecting* tab and fill in the *Follow-ups* section:
+
+- *Follow-ups per Person*: how many nudges each emailed person gets, 1 to 3 (default 1).
+  Odoo reads it when it sends, so changing it also changes sequences already running.
+- *Follow-up 1*, *2* and *3*: the text of each nudge, in plain text. ``{first_name}`` is
+  replaced by the person's first name (the first word of the lead's contact name, or of
+  its customer when that is a person). Without a first name, ``{first_name}`` and the
+  spaces before it are removed: "Hola {first_name}," becomes "Hola,".
+- *Follow-ups*: the switch. Odoo refuses to turn it on until the campaign has a
+  *Reply-To* (without it replies never reach the lead and everyone would be nudged) and
+  a text for each nudge up to the count. Set up the Reply-To mailbox, and check that a
+  test reply lands on the lead, before turning it on. Turning it off stops every pending
+  nudge.
+
+Only people first emailed after follow-ups were turned on get nudges: leads emailed
+earlier keep the one-email rule. The campaign shows when they were turned on
+(*Follow-ups Since*); turning them off and on again starts over from that moment.
+
+Odoo sends the nudges itself, from the scheduled action *Prospecting: send follow-ups*,
+every 30 minutes. No one approves them: write the texts with care. A person gets a nudge
+4 business days (Monday to Friday, holidays not counted) after the date of the previous
+email to them, between 09:00 and 12:00 Buenos Aires time. The nudge is posted on the
+same lead, as a reply to the agent's first email (subject "Re: " and that email's
+subject), from the same author and with the same signature. It adds one to the lead's
+*Follow-ups Sent* and updates its *Outreach Date*, without moving its stage. A nudge
+waits while the previous email is not sent yet.
+
+5 business days after the first person's last nudge, if nothing stopped the sequence,
+the company is offered to the agent again with its other people. The agent writes to
+the second person on its next run, with approval as usual, as a new email that does not
+mention the first person, who is never offered again. The second person gets the same
+nudges. After that the company is blocked for good: at most 2 people and 8 emails per
+company. The second person is offered only when both campaigns, the first person's and
+the one the agent works on, have follow-ups on.
+
+A company's sequence ends for good, at once, when:
+
+- anyone at the company answers, automatic replies (out-of-office) included. Every
+  email that lands on a lead sets its *Last Reply* (in its *Prospecting* tab); an email
+  received on any lead of the company, before this field existed too, counts;
+- an email to the lead bounces, or its latest email failed to send, even for a passing
+  server error;
+- someone moves the lead out of the *Contacted* stage, marks it won or lost, or changes
+  its salesperson after the first email;
+- the campaign's follow-ups are turned off.
+
+A reply that does not land on the lead (a new email, or one forwarded by a colleague) is
+not seen, and the nudges go on.
+
 Credits
 =======
 

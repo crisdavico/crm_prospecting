@@ -13,3 +13,8 @@ from . import test_outreach_brief
 from . import test_lead_reply_to
 from . import test_lead_reply_thread
 from . import test_lead_partner_on_reply
+from . import test_followup_settings
+from . import test_followup_reply_date
+from . import test_followup_stop
+from . import test_followup_send
+from . import test_followup_second_person

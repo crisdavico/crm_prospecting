@@ -97,6 +97,30 @@ msgstr ""
 " sus iniciativas. Completalas en la pestaña Prospección de la campaña."
 
 #. module: crm_prospecting
+#. odoo-python
+#: code:addons/crm_prospecting/models/utm_campaign.py:0
+msgid ""
+"Campaign %(name)s must send between 1 and %(max)s follow-ups per person."
+msgstr "La campaña %(name)s debe enviar entre 1 y %(max)s seguimientos por persona."
+
+#. module: crm_prospecting
+#. odoo-python
+#: code:addons/crm_prospecting/models/utm_campaign.py:0
+msgid ""
+"Campaign %(name)s needs a Reply-To before follow-ups are turned on: without "
+"it replies never reach the lead and everyone would be nudged. Ask an "
+"administrator to set it."
+msgstr "La campaña %(name)s necesita un Reply-To antes de activar los seguimientos: sin él las respuestas nunca llegan al lead y se le insistiría a todos. Pedile a un administrador que lo configure."
+
+#. module: crm_prospecting
+#. odoo-python
+#: code:addons/crm_prospecting/models/utm_campaign.py:0
+msgid ""
+"Campaign %(name)s sends %(count)s follow-ups per person: fill in follow-up "
+"templates 1 to %(count)s."
+msgstr "La campaña %(name)s envía %(count)s seguimientos por persona: completá los textos de seguimiento 1 a %(count)s."
+
+#. module: crm_prospecting
 #: model:ir.model,name:crm_prospecting.model_utm_stage
 msgid "Campaign Stage"
 msgstr "Etapa de campaña"
@@ -167,6 +191,7 @@ msgstr "Descripción"
 #: model:ir.model.fields,field_description:crm_prospecting.field_crm_stage__display_name
 #: model:ir.model.fields,field_description:crm_prospecting.field_mail_message__display_name
 #: model:ir.model.fields,field_description:crm_prospecting.field_mail_notification__display_name
+#: model:ir.model.fields,field_description:crm_prospecting.field_mail_thread__display_name
 #: model:ir.model.fields,field_description:crm_prospecting.field_prospecting_profile__display_name
 #: model:ir.model.fields,field_description:crm_prospecting.field_utm_campaign__display_name
 #: model:ir.model.fields,field_description:crm_prospecting.field_utm_stage__display_name
@@ -180,9 +205,50 @@ msgid "Email Guidelines"
 msgstr "Pautas de correo"
 
 #. module: crm_prospecting
+#: model:ir.model,name:crm_prospecting.model_mail_thread
+msgid "Email Thread"
+msgstr "Hilo de correo"
+
+#. module: crm_prospecting
 #: model_terms:ir.ui.view,arch_db:crm_prospecting.crm_lead_view_form
 msgid "Fit Score"
 msgstr "Puntaje de ajuste"
+
+#. module: crm_prospecting
+#: model:ir.model.fields,field_description:crm_prospecting.field_utm_campaign__prospecting_followup_template_1
+msgid "Follow-up 1"
+msgstr "Seguimiento 1"
+
+#. module: crm_prospecting
+#: model:ir.model.fields,field_description:crm_prospecting.field_utm_campaign__prospecting_followup_template_2
+msgid "Follow-up 2"
+msgstr "Seguimiento 2"
+
+#. module: crm_prospecting
+#: model:ir.model.fields,field_description:crm_prospecting.field_utm_campaign__prospecting_followup_template_3
+msgid "Follow-up 3"
+msgstr "Seguimiento 3"
+
+#. module: crm_prospecting
+#: model:ir.model.fields,field_description:crm_prospecting.field_utm_campaign__prospecting_followup_enabled
+#: model_terms:ir.ui.view,arch_db:crm_prospecting.utm_campaign_view_form
+msgid "Follow-ups"
+msgstr "Seguimientos"
+
+#. module: crm_prospecting
+#: model:ir.model.fields,field_description:crm_prospecting.field_crm_lead__prospecting_followup_count
+msgid "Follow-ups Sent"
+msgstr "Seguimientos enviados"
+
+#. module: crm_prospecting
+#: model:ir.model.fields,field_description:crm_prospecting.field_utm_campaign__prospecting_followup_since
+msgid "Follow-ups Since"
+msgstr "Seguimientos desde"
+
+#. module: crm_prospecting
+#: model:ir.model.fields,field_description:crm_prospecting.field_utm_campaign__prospecting_followups_per_person
+msgid "Follow-ups per Person"
+msgstr "Seguimientos por persona"
 
 #. module: crm_prospecting
 #: model_terms:ir.ui.view,arch_db:crm_prospecting.utm_campaign_view_form
@@ -190,9 +256,21 @@ msgid "Goal"
 msgstr "Objetivo"
 
 #. module: crm_prospecting
+#: model:ir.model.fields,help:crm_prospecting.field_crm_lead__prospecting_followup_count
+msgid "How many follow-ups Odoo sent to this lead after the agent's email."
+msgstr "Cuántos seguimientos le envió Odoo a este lead después del correo del agente."
+
+#. module: crm_prospecting
 #: model:ir.model.fields,help:crm_prospecting.field_utm_campaign__prospecting_target_count
 msgid "How many leads the agent should find for this campaign."
 msgstr "Cuántas iniciativas debe encontrar el agente para esta campaña."
+
+#. module: crm_prospecting
+#: model:ir.model.fields,help:crm_prospecting.field_utm_campaign__prospecting_followups_per_person
+msgid ""
+"How many nudges each emailed person gets, 1 to 3. Changing it also changes "
+"sequences already running."
+msgstr "Cuántos seguimientos recibe cada persona contactada, de 1 a 3. Cambiarlo también cambia las secuencias en curso."
 
 #. module: crm_prospecting
 #: model:ir.model.fields,help:crm_prospecting.field_utm_campaign__prospecting_email_guidelines
@@ -217,6 +295,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:crm_prospecting.field_crm_stage__id
 #: model:ir.model.fields,field_description:crm_prospecting.field_mail_message__id
 #: model:ir.model.fields,field_description:crm_prospecting.field_mail_notification__id
+#: model:ir.model.fields,field_description:crm_prospecting.field_mail_thread__id
 #: model:ir.model.fields,field_description:crm_prospecting.field_prospecting_profile__id
 #: model:ir.model.fields,field_description:crm_prospecting.field_utm_campaign__id
 #: model:ir.model.fields,field_description:crm_prospecting.field_utm_stage__id
@@ -247,6 +326,11 @@ msgid ""
 msgstr ""
 "Idioma, tono, estructura, llamado a la acción, qué evitar, correos de "
 "ejemplo y bloques para usar textualmente"
+
+#. module: crm_prospecting
+#: model:ir.model.fields,field_description:crm_prospecting.field_crm_lead__prospecting_reply_date
+msgid "Last Reply"
+msgstr "Última respuesta"
 
 #. module: crm_prospecting
 #: model:ir.model.fields,field_description:crm_prospecting.field_prospecting_profile__write_uid
@@ -332,6 +416,15 @@ msgstr ""
 #: model:ir.model.fields,field_description:crm_prospecting.field_crm_lead__email_normalized
 msgid "Normalized Email"
 msgstr "Correo electrónico normalizado"
+
+#. module: crm_prospecting
+#: model:ir.model.fields,help:crm_prospecting.field_utm_campaign__prospecting_followup_enabled
+msgid ""
+"Odoo nudges each emailed person who does not reply, with the templates "
+"below, and emails a second person of the company once the first one's nudges"
+" end. Off: one email per company. Turning it off stops pending nudges. Needs"
+" a Reply-To, so replies reach the lead."
+msgstr "Odoo le envía seguimientos a cada persona contactada que no responde, con los textos de abajo, y escribe a una segunda persona de la empresa cuando terminan los seguimientos de la primera. Apagado: un correo por empresa. Apagarlo detiene los seguimientos pendientes. Necesita un Reply-To, para que las respuestas lleguen al lead."
 
 #. module: crm_prospecting
 #: model_terms:ir.ui.view,arch_db:crm_prospecting.prospecting_profile_view_form
@@ -473,6 +566,11 @@ msgid "Prospecting Website Key"
 msgstr "Clave de sitio web de prospección"
 
 #. module: crm_prospecting
+#: model:ir.actions.server,name:crm_prospecting.ir_cron_prospecting_send_followups_ir_actions_server
+msgid "Prospecting: send follow-ups"
+msgstr "Prospección: enviar seguimientos"
+
+#. module: crm_prospecting
 #: model:ir.model.fields,help:crm_prospecting.field_prospecting_profile__buying_signals
 msgid "Public signs that a company may need the product. One item per line."
 msgstr ""
@@ -530,6 +628,43 @@ msgid "Tax ID of the company, used to detect duplicate leads."
 msgstr ""
 "Identificación fiscal de la empresa, usada para detectar iniciativas "
 "duplicadas."
+
+#. module: crm_prospecting
+#: model_terms:ir.ui.view,arch_db:crm_prospecting.utm_campaign_view_form
+msgid ""
+"Text of the first nudge. {first_name} is replaced by the person's first name"
+msgstr "Texto del primer seguimiento. {first_name} se reemplaza por el nombre de pila de la persona"
+
+#. module: crm_prospecting
+#: model:ir.model.fields,help:crm_prospecting.field_utm_campaign__prospecting_followup_template_1
+msgid ""
+"Text of the first nudge. {first_name} is replaced by the person's first "
+"name."
+msgstr "Texto del primer seguimiento. {first_name} se reemplaza por el nombre de pila de la persona."
+
+#. module: crm_prospecting
+#: model_terms:ir.ui.view,arch_db:crm_prospecting.utm_campaign_view_form
+msgid "Text of the second nudge"
+msgstr "Texto del segundo seguimiento"
+
+#. module: crm_prospecting
+#: model:ir.model.fields,help:crm_prospecting.field_utm_campaign__prospecting_followup_template_2
+msgid ""
+"Text of the second nudge. {first_name} is replaced by the person's first "
+"name."
+msgstr "Texto del segundo seguimiento. {first_name} se reemplaza por el nombre de pila de la persona."
+
+#. module: crm_prospecting
+#: model_terms:ir.ui.view,arch_db:crm_prospecting.utm_campaign_view_form
+msgid "Text of the third nudge"
+msgstr "Texto del tercer seguimiento"
+
+#. module: crm_prospecting
+#: model:ir.model.fields,help:crm_prospecting.field_utm_campaign__prospecting_followup_template_3
+msgid ""
+"Text of the third nudge. {first_name} is replaced by the person's first "
+"name."
+msgstr "Texto del tercer seguimiento. {first_name} se reemplaza por el nombre de pila de la persona."
 
 #. module: crm_prospecting
 #. odoo-python
@@ -615,6 +750,20 @@ msgstr "Qué es este perfil, en pocas líneas"
 #: model:ir.model.fields,help:crm_prospecting.field_prospecting_profile__description
 msgid "What this profile is: the segment or angle it covers for the product."
 msgstr "Qué es este perfil: el segmento o enfoque que cubre para el producto."
+
+#. module: crm_prospecting
+#: model:ir.model.fields,help:crm_prospecting.field_crm_lead__prospecting_reply_date
+msgid ""
+"When an email last landed on this lead, automatic replies included. A reply "
+"ends the follow-ups of the lead's whole company."
+msgstr "Cuándo llegó el último correo a este lead, respuestas automáticas incluidas. Una respuesta termina los seguimientos de toda la empresa del lead."
+
+#. module: crm_prospecting
+#: model:ir.model.fields,help:crm_prospecting.field_utm_campaign__prospecting_followup_since
+msgid ""
+"When follow-ups were last turned on. Only leads first emailed after it get "
+"follow-ups."
+msgstr "Cuándo se activaron los seguimientos por última vez. Solo reciben seguimientos los leads cuyo primer correo se envió después."
 
 #. module: crm_prospecting
 #: model:ir.model.fields,help:crm_prospecting.field_crm_lead__prospecting_outreach_date

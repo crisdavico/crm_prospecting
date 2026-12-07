@@ -19,6 +19,8 @@
                                 name="prospecting_outreach_date"
                                 string="Outreach Date"
                             />
+                            <field name="prospecting_followup_count" />
+                            <field name="prospecting_reply_date" />
                         </group>
                     </group>
                 </page>

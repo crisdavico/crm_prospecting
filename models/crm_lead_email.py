@@ -79,9 +79,22 @@ class CrmLead(models.Model):
         if duplicate:
             return {"status": "duplicate", "message_id": duplicate.id, "email": email}
         contacted = lead._prospecting_contacted_stage()
-        # The campaign's server id only: the caller may not read mail servers.
-        mail_server = lead.campaign_id.prospecting_mail_server_id
+        message = lead._prospecting_post_email(
+            subject, html, self.env.user.partner_id, recipient
+        )
+        lead._prospecting_mark_contacted(contacted)
+        return {"status": "queued", "message_id": message.id, "email": email}
 
+    def _prospecting_post_email(self, subject, html, author, recipient, parent=None):
+        """Post `html` to this lead's customer as `author`, sent after the commit.
+
+        `recipient` comes from `_prospecting_email_recipient`. Internal followers
+        get their usual notification; customer followers get nothing. The email
+        goes through the campaign's mail server, under `parent` when given.
+        """
+        self.ensure_one()
+        # The campaign's server id only: the caller may not read mail servers.
+        mail_server = self.campaign_id.prospecting_mail_server_id
         context = {
             **clean_context(self.env.context),
             "mail_notify_force_send": True,
@@ -91,20 +104,19 @@ class CrmLead(models.Model):
             "mail_post_autofollow_author_skip": False,
         }
         # A whole new context drops the caller's `default_*` keys.
-        message = lead.with_env(self.env(context=context)).message_post(
+        return self.with_env(self.env(context=context)).message_post(
             body=html,
             subject=subject,
             message_type="comment",
             subtype_xmlid="mail.mt_comment",
-            author_id=self.env.user.partner_id.id,
+            author_id=author.id,
+            parent_id=parent.id if parent else False,
             mail_server_id=mail_server.id,
             force_send=True,
             send_after_commit=True,
             **recipient,
             **{CUSTOMER_ONLY: True},
         )
-        lead._prospecting_mark_contacted(contacted)
-        return {"status": "queued", "message_id": message.id, "email": email}
 
     @api.model
     def prospecting_email_status(self, message_id):
@@ -374,6 +386,12 @@ class MailMessage(models.Model):
                 or notification.res_partner_id in message.partner_ids
             )
         )
+
+    def _prospecting_email_status(self):
+        """The delivery status of this email to its customer, or False if none."""
+        self.ensure_one()
+        notification = self._prospecting_customer_notifications()[:1]
+        return notification.notification_status or False
 
 
 class MailNotification(models.Model):
