@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Seedian
+     License AGPL-3.0-or-later (https://www.gnu.org/licenses/agpl-3.0.html). -->
+<odoo noupdate="1">
+    <record id="lost_reason_no_reply" model="crm.lost.reason">
+        <field name="name">No reply</field>
+    </record>
+</odoo>

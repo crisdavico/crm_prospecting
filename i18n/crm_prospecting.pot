@@ -388,6 +388,11 @@ msgid ""
 msgstr ""
 
 #. module: crm_prospecting
+#: model:crm.lost.reason,name:crm_prospecting.lost_reason_no_reply
+msgid "No reply"
+msgstr ""
+
+#. module: crm_prospecting
 #: model:ir.model.fields,field_description:crm_prospecting.field_crm_lead__email_normalized
 msgid "Normalized Email"
 msgstr ""
@@ -537,6 +542,11 @@ msgstr ""
 #. module: crm_prospecting
 #: model:ir.model.fields,field_description:crm_prospecting.field_crm_lead__prospecting_website_key
 msgid "Prospecting Website Key"
+msgstr ""
+
+#. module: crm_prospecting
+#: model:ir.actions.server,name:crm_prospecting.ir_cron_prospecting_lose_unanswered_ir_actions_server
+msgid "Prospecting: mark unanswered leads lost"
 msgstr ""
 
 #. module: crm_prospecting

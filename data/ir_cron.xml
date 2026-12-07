@@ -11,4 +11,13 @@
         <field name="interval_type">minutes</field>
         <field name="active" eval="True" />
     </record>
+    <record id="ir_cron_prospecting_lose_unanswered" model="ir.cron">
+        <field name="name">Prospecting: mark unanswered leads lost</field>
+        <field name="model_id" ref="crm.model_crm_lead" />
+        <field name="state">code</field>
+        <field name="code">model._cron_prospecting_lose_unanswered()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="active" eval="True" />
+    </record>
 </odoo>
