@@ -43,6 +43,29 @@ class TestFollowupStop(FollowupCase):
         colleague.sudo().prospecting_reply_date = "2026-12-08 15:00:00"
         self.assertEqual(self._reason(), "replied")
 
+    def _inbound(self, lead):
+        """An email that landed on `lead` before reply dates were recorded."""
+        self.env["mail.message"].create(
+            {
+                "model": "crm.lead",
+                "res_id": lead.id,
+                "message_type": "email",
+                "subtype_id": self.env.ref("mail.mt_comment").id,
+                "email_from": lead.email_from,
+                "body": "Gracias, no me interesa.",
+            }
+        )
+
+    def test_reply_without_reply_date_still_stops(self):
+        self._inbound(self.lead)
+        self.assertFalse(self.lead.prospecting_reply_date)
+        self.assertEqual(self._reason(), "replied")
+
+    def test_reply_without_reply_date_at_the_company_stops(self):
+        colleague = self._lead("Rosa Díaz", "rosa.diaz@acme.example")
+        self._inbound(colleague)
+        self.assertEqual(self._reason(), "replied")
+
     def test_reply_at_another_company_does_not_stop(self):
         other = self._lead(
             "Rosa Díaz", "rosa.diaz@initech.example", partner_name="Initech"

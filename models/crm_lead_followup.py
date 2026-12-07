@@ -169,7 +169,8 @@ class CrmLead(models.Model):
         It ends when the lead's campaign has follow-ups off, the lead is lost or
         won, a person left it out of the Contacted stage or changed its salesperson
         after its first email, an email to it bounced or its latest email failed,
-        or anyone at its company replied. The company is read past record rules.
+        or anyone at its company replied: a reply date, or any email received on
+        one of its leads. The company is read past record rules.
         """
         self.ensure_one()
         lead = self.sudo().with_context(active_test=False)
@@ -189,9 +190,31 @@ class CrmLead(models.Model):
         ):
             return "bounced"
         company = next(lead._prospecting_companies(), lead)
-        if any(company.mapped("prospecting_reply_date")):
+        if (
+            any(company.mapped("prospecting_reply_date"))
+            or company._prospecting_received()
+        ):
             return "replied"
         return False
+
+    def _prospecting_received(self):
+        """Whether an email ever landed on any of these leads.
+
+        Catches replies that came before reply dates were recorded.
+        """
+        return bool(
+            self.ids
+            and self.env["mail.message"]
+            .sudo()
+            .search_count(
+                [
+                    ("model", "=", self._name),
+                    ("res_id", "in", self.ids),
+                    ("message_type", "=", "email"),
+                ],
+                limit=1,
+            )
+        )
 
     def _prospecting_outreach_emails(self):
         """The emails to this lead's customer, oldest first, read past access rules.
