@@ -75,11 +75,11 @@ Decisions F1–F10 are quoted in the source plan and bind every spec below.
 | ID | Specs | Route | Status | Commit |
 | --- | --- | --- | --- | --- |
 | T1 | S1 | inline | done (RED→GREEN observed) | d97c169 |
-| T2 | S2, S3 | inline | fields + reply date done (RED→GREEN); nudge behaviour of S3 lands with T4 | d97c169 |
-| T3 | S4 | inline | pending | |
-| T4 | S5 | inline | pending | |
-| T5 | S6 | inline | pending | |
-| T6 | S7 | inline | pending | |
+| T2 | S2, S3 | inline | done (RED→GREEN); S3 nudge effects tested in T4 | d97c169, f529530 |
+| T3 | S4 | inline | done (RED→GREEN); verifier B1 fixed with its probe | f529530, 2d3fae6 |
+| T4 | S5 | inline | done (RED→GREEN); independent verifier run | f529530 |
+| T5 | S6 | inline | done (RED→GREEN) | 021053b |
+| T6 | S7 | inline | done (structural: suite 218/218, es_AR loaded, rst valid) | eb4a24e |
 
 Route evidence: sequential units that build on each other (T3 needs T2, T4 needs T3, T5
 needs T3); no parallelism reason, so inline.
@@ -91,3 +91,13 @@ needs T3); no parallelism reason, so inline.
   publish time.
 - L3: T1+T2 committed (d97c169); suite 170/170. RDD assess: medium, `under_budget`,
   boundary pending at 19.0. Engram mirror pending (no Engram tools in this session).
+- L4: Independent verifier on f529530: S1-S4 PASS, S5 PARTIAL. B1: leads that replied
+  before `prospecting_reply_date` existed could be nudged. Fixed in 2d3fae6 (any email
+  received on a company lead also stops); probes added. B2 (open, needs the user): turning
+  the switch on nudges every lead emailed earlier, however long ago. Notes kept: a
+  transient SMTP failure ends the sequence ("bounced"); multi-company grouping follows the
+  cron user's companies.
+- L5: T5 committed 021053b, T6 eb4a24e; suite 218/218. FU-8 (PLAN.md § V2-B, D6/D10/D16
+  amendments) edited in email-writer-agent, left uncommitted (that repo is on an
+  unrelated branch). RDD: branch slice 19.0..eb4a24e assessed high (escalated item 1);
+  review consent pending with the user.
