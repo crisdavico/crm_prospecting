@@ -256,7 +256,8 @@ class CrmLead(models.Model):
 
         True when `campaign` and the person's own campaign have follow-ups on, the
         person got every follow-up their campaign sends, the last one 5 business
-        days ago or more, and nothing ended their sequence.
+        days ago or more, and nothing ended their sequence but being marked lost
+        "No reply".
         """
         if len(self) != 1 or not campaign.prospecting_followup_enabled:
             return False
@@ -269,7 +270,7 @@ class CrmLead(models.Model):
             and business_days_passed(
                 person.prospecting_outreach_date, SECOND_PERSON_BUSINESS_DAYS
             )
-            and not person._prospecting_followup_stop_reason()
+            and person._prospecting_followup_stop_reason() in (False, "no_reply")
         )
 
     def _prospecting_candidate_company(self):

@@ -20,6 +20,10 @@ FOLLOWUP_TIMEZONE = ZoneInfo("America/Argentina/Buenos_Aires")
 FOLLOWUP_BUSINESS_DAYS = 4
 """Business days from one email to a person to the next nudge."""
 
+UNANSWERED_BUSINESS_DAYS = 5
+"""Business days from the last email to a person who gets no more to marking them
+lost "No reply"."""
+
 FOLLOWUP_HOURS = (time(9), time(12))
 """Nudges go out from 09:00 to before 12:00, Buenos Aires time."""
 
@@ -91,6 +95,103 @@ class CrmLead(models.Model):
                 _logger.exception("Follow-up to lead %s failed", lead.id)
             if in_cron:
                 self.env["ir.cron"]._commit_progress(1)
+
+    @api.model
+    def _cron_prospecting_lose_unanswered(self):
+        """Mark lost "No reply" every lead that gets no more emails, one at a time.
+
+        A lead that fails is logged and left for the next run; the others go on.
+        """
+        # A business day is at least a calendar day: this only narrows the search.
+        cutoff = fields.Datetime.now() - timedelta(days=UNANSWERED_BUSINESS_DAYS)
+        candidates = self.sudo().search(
+            [
+                ("campaign_id", "!=", False),
+                ("prospecting_outreach_date", "!=", False),
+                ("prospecting_outreach_date", "<=", cutoff),
+            ],
+            order="prospecting_outreach_date, id",
+        )
+        # Outside a scheduled run, `_commit_progress` commits the caller's work.
+        in_cron = bool(self.env.context.get("cron_id"))
+        if in_cron:
+            self.env["ir.cron"]._commit_progress(remaining=len(candidates))
+        for lead in candidates:
+            try:
+                with self.env.cr.savepoint():
+                    lead._prospecting_lose_unanswered()
+            except Exception:
+                # The savepoint rolled the database back, not the cache.
+                self.env.invalidate_all()
+                _logger.exception("Marking lead %s lost failed", lead.id)
+            if in_cron:
+                self.env["ir.cron"]._commit_progress(1)
+
+    def _prospecting_lose_unanswered(self):
+        """Mark this lead lost "No reply" when it is due; whether it was marked.
+
+        The lead's stage and salesperson stay as they are.
+        """
+        self.ensure_one()
+        lead = self.sudo()
+        # A reply landing at the same time waits, then retries and restores it.
+        lead._prospecting_email_lock()
+        if not lead._prospecting_unanswered_due():
+            return False
+        lead.action_set_lost(lost_reason_id=lead._prospecting_no_reply_reason().id)
+        return True
+
+    def _prospecting_unanswered_due(self):
+        """Whether this lead gets no more emails and is marked lost "No reply" now.
+
+        Due when it is open, the agent emailed it, 5 business days passed since its
+        last email, nobody at its company answered, no person moved it, won it,
+        lost it or changed its salesperson, and it gets no more nudges: an email to
+        it bounced or failed, its campaign has follow-ups off, its first email went
+        out before they were turned on, or it got every nudge its campaign sends.
+        """
+        self.ensure_one()
+        lead = self.sudo()
+        campaign = lead.campaign_id
+        if not (
+            lead.active
+            and campaign
+            and lead.prospecting_outreach_date
+            and business_days_passed(
+                lead.prospecting_outreach_date, UNANSWERED_BUSINESS_DAYS
+            )
+        ):
+            return False
+        reason = lead._prospecting_sequence_stop_reason()
+        if reason:
+            return reason == "bounced"
+        if (
+            not campaign.prospecting_followup_enabled
+            or lead.prospecting_followup_count
+            >= campaign.prospecting_followups_per_person
+        ):
+            return True
+        emails = lead._prospecting_outreach_emails()
+        return bool(
+            not emails
+            or not campaign.prospecting_followup_since
+            or emails[0].date < campaign.prospecting_followup_since
+        )
+
+    def _prospecting_no_reply_reason(self):
+        """The lost reason "No reply", or none when it was deleted."""
+        return (
+            self.env.ref(
+                "crm_prospecting.lost_reason_no_reply", raise_if_not_found=False
+            )
+            or self.env["crm.lost.reason"]
+        )
+
+    def _prospecting_lost_no_reply(self):
+        """Whether this lead is lost with the reason "No reply"."""
+        self.ensure_one()
+        reason = self._prospecting_no_reply_reason()
+        return bool(reason) and not self.active and self.lost_reason_id == reason
 
     def _prospecting_followup_due(self):
         """Whether this lead gets its next nudge now.
@@ -171,19 +272,31 @@ class CrmLead(models.Model):
     def _prospecting_followup_stop_reason(self):
         """Why this lead's follow-up sequence ended, or False while it runs.
 
-        It ends when the lead's campaign has follow-ups off, the lead is lost or
-        won, a person left it out of the Contacted stage or changed its salesperson
-        after its first email, an email to it bounced or its latest email failed,
-        or anyone at its company replied: a reply date, or any email received on
-        one of its leads. The company is read past record rules.
+        It ends when the lead's campaign has follow-ups off, or for any reason of
+        `_prospecting_sequence_stop_reason`.
         """
         self.ensure_one()
         lead = self.sudo().with_context(active_test=False)
         if not lead.campaign_id.prospecting_followup_enabled:
             return "followups_disabled"
+        return lead._prospecting_sequence_stop_reason()
+
+    def _prospecting_sequence_stop_reason(self):
+        """Why this lead's sequence ended, whatever its campaign's switch, or False.
+
+        It ends when the lead is won or lost, a person left it out of the Contacted
+        stage or changed its salesperson after its first email, an email to it
+        bounced or its latest email failed, or anyone at its company replied: a
+        reply date, or any email received on one of its leads. The company is read
+        past record rules. A lead lost "No reply" with none of those gives
+        "no_reply": its own emails ended, its company may still get a second person.
+        """
+        self.ensure_one()
+        lead = self.sudo().with_context(active_test=False)
         if lead.won_status == "won":
             return "won"
-        if not lead.active or lead.won_status == "lost":
+        no_reply = lead._prospecting_lost_no_reply()
+        if not no_reply and (not lead.active or lead.won_status == "lost"):
             return "lost"
         if not lead.stage_id.prospecting_contacted:
             return "stage_changed"
@@ -200,7 +313,7 @@ class CrmLead(models.Model):
             or company._prospecting_received()
         ):
             return "replied"
-        return False
+        return "no_reply" if no_reply else False
 
     def _prospecting_received(self):
         """Whether an email ever landed on any of these leads.

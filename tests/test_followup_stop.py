@@ -108,6 +108,25 @@ class TestFollowupStop(FollowupCase):
         self.lead.action_set_lost()
         self.assertEqual(self._reason(), "lost")
 
+    def _lose_no_reply(self):
+        reason = self.env.ref("crm_prospecting.lost_reason_no_reply")
+        self.lead.action_set_lost(lost_reason_id=reason.id)
+
+    def test_lost_no_reply(self):
+        self._lose_no_reply()
+        self.assertEqual(self._reason(), "no_reply")
+
+    def test_lost_no_reply_after_a_bounce(self):
+        self.lead.sudo().message_bounce = 1
+        self._lose_no_reply()
+        self.assertEqual(self._reason(), "bounced")
+
+    def test_lost_no_reply_after_a_company_reply(self):
+        colleague = self._lead("Rosa Díaz", "rosa.diaz@acme.example")
+        colleague.sudo().prospecting_reply_date = "2026-12-08 15:00:00"
+        self._lose_no_reply()
+        self.assertEqual(self._reason(), "replied")
+
     def test_salesperson_assigned_after_the_email(self):
         self.assertEqual(self.lead.user_id, self.bot)
         self.lead.user_id = self.salesperson

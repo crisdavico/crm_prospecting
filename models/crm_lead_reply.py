@@ -43,9 +43,13 @@ class CrmLead(models.Model):
         authored by that partner.
 
         Any email landing on the lead, automatic replies included, sets its last
-        reply date, which ends follow-ups.
+        reply date, which ends follow-ups, and restores it when it was lost "No
+        reply". A lead lost for another reason stays lost.
         """
         self.sudo().prospecting_reply_date = fields.Datetime.now()
+        self.sudo().filtered(
+            lambda lead: lead._prospecting_lost_no_reply()
+        ).action_restore()
         if len(self) == 1 and self._prospecting_customer_answered(msg_dict):
             self._prospecting_assign_customer(msg_dict.get("author_id"))
             msg_dict["author_id"] = self.partner_id.id

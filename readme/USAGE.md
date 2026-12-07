@@ -123,3 +123,25 @@ A company's sequence ends for good, at once, when:
 
 A reply that does not land on the lead (a new email, or one forwarded by a colleague) is
 not seen, and the nudges go on.
+
+### Unanswered leads
+
+Odoo marks lost, with the reason _No reply_, every campaign lead that gets no more
+emails, from the scheduled action _Prospecting: mark unanswered leads lost_, once a day.
+A lead is marked 5 business days after its last email when nobody at its company
+answered, no one moved it out of the _Contacted_ stage, won or lost it, or changed its
+salesperson, and it gets no more nudges: an email to it bounced or failed, its campaign
+has follow-ups off, it was first emailed before they were turned on, or it got every
+nudge. Its stage and salesperson stay as they are. Lost leads leave the pipeline; find
+them with the _Lost_ filter, grouped by _Lost Reason_.
+
+Being marked lost "No reply" does not end the company's sequence: the second person is
+still offered as described above, and gets marked lost the same way when their own
+emails end. A lead lost for any other reason, by anyone, still ends it.
+
+When an email lands on a lead lost "No reply", automatic replies included, Odoo
+restores it to its stage, without a lost reason. A lead lost for another reason stays
+lost.
+
+A lead someone marks lost by hand with the reason _No reply_ is treated the same way:
+another person can still be emailed at its company, and a reply restores it.

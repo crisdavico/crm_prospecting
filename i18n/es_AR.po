@@ -413,6 +413,11 @@ msgstr ""
 "envía ningún correo a la iniciativa %(id)s."
 
 #. module: crm_prospecting
+#: model:crm.lost.reason,name:crm_prospecting.lost_reason_no_reply
+msgid "No reply"
+msgstr "Sin respuesta"
+
+#. module: crm_prospecting
 #: model:ir.model.fields,field_description:crm_prospecting.field_crm_lead__email_normalized
 msgid "Normalized Email"
 msgstr "Correo electrónico normalizado"
@@ -564,6 +569,11 @@ msgstr "Cantidad objetivo de prospección"
 #: model:ir.model.fields,field_description:crm_prospecting.field_crm_lead__prospecting_website_key
 msgid "Prospecting Website Key"
 msgstr "Clave de sitio web de prospección"
+
+#. module: crm_prospecting
+#: model:ir.actions.server,name:crm_prospecting.ir_cron_prospecting_lose_unanswered_ir_actions_server
+msgid "Prospecting: mark unanswered leads lost"
+msgstr "Prospección: marcar perdidos los leads sin respuesta"
 
 #. module: crm_prospecting
 #: model:ir.actions.server,name:crm_prospecting.ir_cron_prospecting_send_followups_ir_actions_server

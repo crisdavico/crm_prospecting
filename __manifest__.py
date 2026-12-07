@@ -3,7 +3,7 @@
 
 {
     "name": "CRM Prospecting",
-    "version": "19.0.1.9.0",
+    "version": "19.0.1.10.0",
     "category": "Sales/CRM",
     "summary": "Product profiles, campaign briefs and lead fields for an AI "
     "prospecting agent",
@@ -12,6 +12,7 @@
     "depends": ["crm", "product"],
     "data": [
         "security/ir.model.access.csv",
+        "data/crm_lost_reason.xml",
         "data/ir_cron.xml",
         "views/prospecting_profile_views.xml",
         "views/utm_campaign_views.xml",
