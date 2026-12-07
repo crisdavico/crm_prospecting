@@ -1,6 +1,8 @@
 # Copyright 2026 Seedian
 # License AGPL-3.0-or-later (https://www.gnu.org/licenses/agpl-3.0.html).
 
+from unittest.mock import patch
+
 from odoo import fields
 from odoo.tests import tagged
 from odoo.tools import mute_logger
@@ -246,6 +248,25 @@ class TestFollowupSend(FollowupCase):
         nudges = self._run(FRIDAY_9AM)
         self.assertEqual(nudges.mapped("res_id"), other.ids)
         self.assertEqual(self.lead.prospecting_followup_count, 0)
+
+    @mute_logger("odoo.addons.crm_prospecting.models.crm_lead_followup")
+    def test_one_lead_failing_its_check_does_not_stop_the_others(self):
+        other = self._lead(
+            "Rosa Díaz", "rosa.diaz@initech.example", partner_name="Initech"
+        )
+        self._first_email(other)
+        Lead = type(self.env["crm.lead"])
+        check = Lead._prospecting_followup_due
+
+        def due(lead):
+            if lead.id == self.lead.id:
+                raise ValueError("broken lead")
+            return check(lead)
+
+        with patch.object(Lead, "_prospecting_followup_due", autospec=True) as mock:
+            mock.side_effect = due
+            nudges = self._run(FRIDAY_9AM)
+        self.assertEqual(nudges.mapped("res_id"), other.ids)
 
     def test_scheduled_action_exists(self):
         cron = self.env.ref("crm_prospecting.ir_cron_prospecting_send_followups")

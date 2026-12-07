@@ -76,12 +76,12 @@ class CrmLead(models.Model):
             ],
             order="prospecting_outreach_date, id",
         )
-        due = candidates.filtered(lambda lead: lead._prospecting_followup_due())
         # Outside a scheduled run, `_commit_progress` commits the caller's work.
         in_cron = bool(self.env.context.get("cron_id"))
         if in_cron:
-            self.env["ir.cron"]._commit_progress(remaining=len(due))
-        for lead in due:
+            self.env["ir.cron"]._commit_progress(remaining=len(candidates))
+        for lead in candidates:
+            # The send checks whether the lead is due, inside the guard.
             try:
                 with self.env.cr.savepoint():
                     lead._prospecting_send_followup()

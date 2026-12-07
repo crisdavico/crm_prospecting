@@ -109,3 +109,10 @@ needs T3); no parallelism reason, so inline.
   leads emailed after the switch was turned on get nudges. Needs one more field on the
   campaign (the date it was turned on). Older leads keep today's one-email rule."
 - L7: T7 committed; campaign gets `prospecting_followup_since`, set on each off→on.
+- L8: Native review (lenses risk, resilience, reliability) of 19.0..49ab638: approved and
+  acknowledged, 8 advisory findings, none blocking. Fixed R3-due-outside-guard (one lead
+  failing its due check aborted the run) with a regression test; suite 223/223. Kept as
+  later work: cron rescans ended/pre-switch leads (cost only); an internal or CC reply
+  by email ends the company's sequence (safe direction); any stored inbound email,
+  including alias-created leads, blocks follow-ups (safe direction); transient SMTP
+  failure ends the sequence silently; cron commit path untested.
